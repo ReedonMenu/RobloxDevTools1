@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Roblox Dev Tools</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0; padding:0; box-sizing:border-box;
+  font-family:'Inter',sans-serif;
+}
+
+body{
+  background:#0f172a;
+  color:white;
+}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px 10%;
+  background:rgba(15,23,42,0.9);
+  position:fixed;
+  width:100%;
+  top:0;
+  backdrop-filter:blur(10px);
+  z-index:1000;
+}
+
+nav a{
+  margin-left:25px;
+  text-decoration:none;
+  color:#cbd5e1;
+  font-weight:500;
+}
+
+nav a:hover{
+  color:#38bdf8;
+}
+
+main{
+  padding:120px 10% 60px 10%;
+  display:flex;
+  justify-content:center;
+}
+
+.tool-card{
+  background:#1f2937;
+  padding:30px;
+  border-radius:12px;
+  width:480px;
+  text-align:center;
+  box-shadow:0 4px 20px rgba(0,0,0,0.5);
+}
+
+.tool-card h2{
+  margin-bottom:20px;
+}
+
+.input-area{
+  display:flex;
+  gap:10px;
+  margin-bottom:15px;
+}
+
+input[type=text]{
+  flex:1;
+  padding:10px;
+  border-radius:6px;
+  border:none;
+  background:#0f172a;
+  color:white;
+}
+
+button{
+  padding:10px 20px;
+  border-radius:6px;
+  border:none;
+  background:#38bdf8;
+  color:#0f172a;
+  font-weight:600;
+  cursor:pointer;
+  transition:0.3s;
+  box-shadow:0 0 10px rgba(56,189,248,0.5);
+}
+
+button:hover{
+  box-shadow:0 0 20px rgba(56,189,248,1);
+  transform:translateY(-2px);
+}
+
+.output{
+  margin-top:15px;
+  background:#0f172a;
+  padding:10px;
+  border-radius:6px;
+  font-size:14px;
+  white-space:pre-wrap;
+  min-height:40px;
+}
+
+.spinner{
+  border:4px solid #1f2937;
+  border-top:4px solid #38bdf8;
+  border-radius:50%;
+  width:25px;
+  height:25px;
+  animation:spin 1s linear infinite;
+  display:none;
+  margin:10px auto;
+}
+
+@keyframes spin{
+  0%{transform:rotate(0deg);}
+  100%{transform:rotate(360deg);}
+}
+
+.progress-bar{
+  width:100%;
+  background:#111827;
+  border-radius:6px;
+  overflow:hidden;
+  margin-top:10px;
+}
+
+.progress-fill{
+  width:0%;
+  height:8px;
+  background:#38bdf8;
+  border-radius:6px;
+  transition:width 0.3s;
+}
+
+footer{
+  text-align:center;
+  padding:30px;
+  background:#111827;
+  margin-top:60px;
+  color:#64748b;
+}
+
+/* Tabs */
+.tabs{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  margin-bottom:15px;
+}
+
+.tab{
+  padding:6px 12px;
+  border-radius:6px;
+  border:none;
+  cursor:pointer;
+  background:#0f172a;
+  color:#cbd5e1;
+  font-weight:500;
+  transition:0.3s;
+  box-shadow:0 0 8px rgba(56,189,248,0);
+}
+
+.tab.active, .tab:hover{
+  background:#38bdf8;
+  color:#0f172a;
+  box-shadow:0 0 15px rgba(56,189,248,0.7);
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Roblox Dev Tools</h1>
+<nav>
+<a href="#">Home</a>
+<a href="#">Tools</a>
+<a href="#">About</a>
+</nav>
+</header>
+
+<main>
+<div class="tool-card">
+
+<h2>🎮 Dev Tool Suite</h2>
+
+<div class="tabs">
+<button class="tab active" onclick="switchTab('name')">Name</button>
+<button class="tab" onclick="switchTab('concept')">Concept</button>
+<button class="tab" onclick="switchTab('script')">Script</button>
+</div>
+
+<div class="spinner" id="spinner"></div>
+<div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+
+<!-- Name -->
+<div id="name-tab" class="tab-content">
+<div class="input-area">
+<input type="text" id="keyword" placeholder="Optional keyword">
+<button onclick="startGenerate('name')">Generate</button>
+</div>
+<div id="nameOutput" class="output"></div>
+</div>
+
+<!-- Concept -->
+<div id="concept-tab" class="tab-content" style="display:none;">
+<div class="input-area">
+<button onclick="startGenerate('concept')">Generate</button>
+<button onclick="copyText('conceptOutput')">Copy</button>
+</div>
+<div id="conceptOutput" class="output"></div>
+</div>
+
+<!-- Script -->
+<div id="script-tab" class="tab-content" style="display:none;">
+<div class="input-area">
+<button onclick="startGenerate('script')">Generate</button>
+<button onclick="downloadScript()">Download</button>
+</div>
+<div id="scriptOutput" class="output"></div>
+</div>
+
+</div>
+</main>
+
+<footer>
+© 2026 Roblox Dev Tools
+</footer>
+
+<script>
+let currentScript="";
+
+function switchTab(tab){
+  document.querySelectorAll('.tab-content').forEach(c=>c.style.display='none');
+  document.getElementById(tab+'-tab').style.display='block';
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function rand(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+function startGenerate(type){
+  const spinner=document.getElementById('spinner');
+  const progress=document.getElementById('progress');
+  spinner.style.display='block';
+  progress.style.width='0%';
+  
+  let width=0;
+  const interval=setInterval(()=>{
+    width+=10;
+    progress.style.width=width+'%';
+    if(width>=100){
+      clearInterval(interval);
+      spinner.style.display='none';
+      generate(type);
+    }
+  },50);
+}
+
+function generate(type){
+  if(type==='name'){
+    const themes=["Shadow","Cyber","Mystic","Dark","Ultra"];
+    const types=["Arena","Simulator","Tycoon","Legends","Survival"];
+    const keyword=document.getElementById('keyword').value;
+    document.getElementById('nameOutput').innerText=keyword? keyword+" "+rand(types): rand(themes)+" "+rand(types);
+  }
+  if(type==='concept'){
+    const themes=["Zombie city","Space war","Haunted mansion","Cyberpunk world"];
+    const features=["PvP combat","Boss raids","Skill trees","Upgradeable gear"];
+    document.getElementById('conceptOutput').innerText="In this game players explore a "+rand(themes)+" with "+rand(features)+".";
+  }
+  if(type==='script'){
+    const speed=Math.floor(Math.random()*80)+20;
+    currentScript="-- Speed Script\nlocal player = game.Players.LocalPlayer\nplayer.Character.Humanoid.WalkSpeed = "+speed;
+    document.getElementById('scriptOutput').innerText=currentScript;
+  }
+}
+
+function copyText(id){
+  navigator.clipboard.writeText(document.getElementById(id).innerText);
+}
+
+function downloadScript(){
+  if(!currentScript)return;
+  const blob=new Blob([currentScript],{type:"text/plain"});
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);
+  link.download="script.lua";
+  link.click();
+}
+</script>
+
+</body>
+</html>
